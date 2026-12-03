@@ -58,6 +58,7 @@ export const SECTIONS = [
   { href: '/salaries', icon: '💼', label: 'Skill Salaries' },
   { href: '/revision', icon: '🔁', label: 'Revision' },
   { href: '/net-worth', icon: '💰', label: 'Net Worth' },
+  { href: '/education-loan', icon: '🎓', label: 'Education Loan' },
   { href: '/resume', icon: '📄', label: 'Resume Builder' },
 ] as const;
 
