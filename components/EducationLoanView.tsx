@@ -230,7 +230,7 @@ export default function EducationLoanView() {
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem' }}>
-                <thead><tr>{['Paid', 'Month', 'Payment', 'Principal', 'Extra principal', 'Interest', 'Balance'].map((h) => <th key={h} style={{ textAlign: 'center', color: '#8b949e', padding: '7px', borderBottom: '1px solid #30363d' }}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Paid', 'No.', 'Month', 'Payment', 'Principal', 'Extra principal', 'Interest', 'Balance'].map((h) => <th key={h} style={{ textAlign: 'center', color: '#8b949e', padding: '7px', borderBottom: '1px solid #30363d' }}>{h}</th>)}</tr></thead>
                 <tbody>
                   {result.schedule.map((row) => {
                     const paid = !loan.uncheckedMonths.includes(row.month);
@@ -239,6 +239,7 @@ export default function EducationLoanView() {
                         <td style={{ textAlign: 'center', padding: '7px', borderBottom: '1px solid #21262d' }}>
                           <input type="checkbox" checked={paid} onChange={() => togglePaidMonth(row.month)} aria-label={`Mark ${row.date} as paid`} style={{ width: '15px', height: '15px', accentColor: '#3fb950', cursor: 'pointer' }} />
                         </td>
+                        <td style={{ textAlign: 'center', color: '#8b949e', padding: '7px', borderBottom: '1px solid #21262d' }}>{row.month}</td>
                         <td style={{ textAlign: 'right', color: paid ? '#3fb950' : '#8b949e', padding: '7px', borderBottom: '1px solid #21262d', textDecoration: paid ? 'line-through' : 'none', whiteSpace: 'nowrap' }}>{row.date}</td>
                         <td style={{ textAlign: 'right', color: '#e6edf3', padding: '7px', borderBottom: '1px solid #21262d' }}>{inr(row.payment)}</td>
                         <td style={{ textAlign: 'right', color: '#3fb950', padding: '7px', borderBottom: '1px solid #21262d' }}>{inr(row.principal)}</td>
