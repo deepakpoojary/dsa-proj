@@ -11,6 +11,12 @@ export interface Habit {
   createdAt: number;
   /** Days done, "YYYY-MM-DD" → 1. */
   done: Record<string, 1>;
+  /** Entering a value marks the day complete. */
+  entryType?: 'check' | 'value';
+  /** HTML input type used for value-entry habits. */
+  valueType?: 'text' | 'number' | 'time';
+  /** Daily entered values, "YYYY-MM-DD" → value. */
+  values?: Record<string, string>;
   archived?: boolean;
 }
 
