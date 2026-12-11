@@ -177,7 +177,7 @@ function ApplicationCard({
 export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
   const { docs, setDoc, status } = useDocs<JobApplication>('application', signedIn);
   const today = dayKey();
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ApplicationStage | 'All'>('All');
   const [query, setQuery] = useState('');
