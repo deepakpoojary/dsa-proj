@@ -47,6 +47,7 @@ export const SECTIONS = [
   { href: '/journal', icon: '📓', label: 'Journal' },
   { href: '/goals', icon: '🎯', label: 'Goals' },
   { href: '/habits', icon: '🔁', label: 'Habits' },
+  { href: '/applications', icon: '💼', label: 'Applications' },
   { href: '/notes', icon: '📝', label: 'Notes' },
   { href: '/time', icon: '⏱', label: 'Time' },
   { href: '/mileage', icon: '⛽', label: 'Mileage' },

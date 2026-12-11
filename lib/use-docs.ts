@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type DocKind = 'journal' | 'goal' | 'ink' | 'time' | 'time-timer' | 'time-category' | 'vehicle' | 'resume' | 'note-edit' | 'habit' | 'outline';
+export type DocKind = 'journal' | 'goal' | 'ink' | 'time' | 'time-timer' | 'time-category' | 'vehicle' | 'resume' | 'note-edit' | 'habit' | 'application' | 'outline';
 export type DocStatus = 'saving' | 'saved' | 'local';
 
 interface Stored<T> {
