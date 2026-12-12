@@ -194,6 +194,12 @@ export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
     [docs]
   );
   const todayCount = applications.filter(([, item]) => item.appliedOn === today).length;
+  const weekStart = parseDayKey(today);
+  weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+  const weekStartKey = dayKey(weekStart);
+  const thisWeekCount = applications.filter(([, item]) => item.appliedOn >= weekStartKey && item.appliedOn <= today).length;
+  const monthStartKey = `${today.slice(0, 7)}-01`;
+  const thisMonthCount = applications.filter(([, item]) => item.appliedOn >= monthStartKey && item.appliedOn <= today).length;
   const activeCount = applications.filter(([, item]) => !['Offer', 'Rejected', 'Withdrawn'].includes(item.stage)).length;
   const interviewCount = applications.filter(([, item]) => item.stage === 'Interview').length;
   const offerCount = applications.filter(([, item]) => item.stage === 'Offer').length;
@@ -254,6 +260,8 @@ export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
 
         <section className="ja-stats" aria-label="Application summary">
           <Stat label="Applied today" value={todayCount} accent="#58a6ff" />
+          <Stat label="Applied this week" value={thisWeekCount} accent="#39c5cf" />
+          <Stat label="Applied this month" value={thisMonthCount} accent="#a371f7" />
           <Stat label="In progress" value={activeCount} accent="#d29922" />
           <Stat label="Interviews" value={interviewCount} accent="#a371f7" />
           <Stat label="Offers" value={offerCount} accent="#3fb950" />
@@ -395,7 +403,7 @@ const CSS = `
 .ja-save-success, .ja-save-success:hover { border-color: #3fb950; background: #238636; color: #fff; animation: ja-save-pop .28s ease-out; }
 @keyframes ja-save-pop { 50% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(63,185,80,.18); } }
 @media (prefers-reduced-motion: reduce) { .ja-save-success { animation: none; } }
-.ja-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.ja-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; }
 .ja-stat { ${Object.entries(cardStyle).map(([key, value]) => `${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}:${value}`).join(';')}; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .45rem; }
 .ja-stat span { font-size: .72rem; color: #8b949e; }
 .ja-stat strong { font-size: 1.65rem; line-height: 1; font-variant-numeric: tabular-nums; }
