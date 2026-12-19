@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import SiteNav from '@/components/SiteNav';
 import { useDocs, DOC_STATUS_LABEL } from '@/lib/use-docs';
 import { dayKey, newId, parseDayKey } from '@/lib/journal';
@@ -11,6 +11,7 @@ import {
   type JobApplication,
   type JobApplicationFields,
 } from '@/lib/applications';
+import { importApplications } from '@/lib/application-import';
 
 const cardStyle: React.CSSProperties = {
   background: '#161b22',
@@ -188,6 +189,8 @@ export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
   const [query, setQuery] = useState('');
   const [monthOffset, setMonthOffset] = useState(0);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [importMessage, setImportMessage] = useState<{ text: string; error?: boolean } | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const applications = useMemo(
     () => Object.entries(docs).sort(([, a], [, b]) => b.appliedOn.localeCompare(a.appliedOn) || b.createdAt - a.createdAt),
@@ -227,6 +230,27 @@ export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
     return () => window.clearTimeout(timeout);
   }, [saveSuccess]);
 
+  const importFile = async (file: File) => {
+    if (/\.xlsx?$/i.test(file.name)) {
+      setImportMessage({ text: 'Excel workbooks aren’t supported yet. In Excel use File → Save As → CSV, then import that.', error: true });
+      return;
+    }
+    try {
+      const result = importApplications(await file.text(), Object.values(docs), today);
+      result.applications.forEach((fields, i) => setDoc(newId(), { ...fields, createdAt: Date.now() + i }));
+      const extras = [
+        result.duplicates && `${result.duplicates} already tracked`,
+        result.skippedStatus && `${result.skippedStatus} not applied (skipped/closed/pending)`,
+        result.invalid && `${result.invalid} missing company or role`,
+      ].filter(Boolean);
+      setImportMessage({
+        text: `Imported ${result.applications.length} application${result.applications.length === 1 ? '' : 's'}${extras.length ? ` · ignored ${extras.join(', ')}` : ''}.`,
+      });
+    } catch (error) {
+      setImportMessage({ text: error instanceof Error ? error.message : 'Could not read that file.', error: true });
+    }
+  };
+
   const save = (fields: JobApplicationFields) => {
     const isEditing = editingId !== null && editingId !== 'new' && !!editing;
     if (isEditing && editingId && editing) {
@@ -254,9 +278,28 @@ export default function ApplicationsView({ signedIn }: { signedIn: boolean }) {
           </div>
           <div className="ja-header-actions">
             <span className="ja-save-status">{status ? DOC_STATUS_LABEL[status] : signedIn ? 'Saves automatically' : 'Saved on this device · log in to sync'}</span>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".csv,.tsv,.txt,.xlsx,.xls,text/csv"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (file) void importFile(file);
+              }}
+            />
+            <button type="button" className="ja-button" onClick={() => fileInput.current?.click()} title="Columns: company, role, status, applied_on, link, notes…">⇪ Import CSV</button>
             <button type="button" className="ja-button ja-primary" onClick={() => { setEditingId('new'); setShowForm(true); }}>＋ Add application</button>
           </div>
         </header>
+
+        {importMessage && (
+          <div className={`ja-import-message${importMessage.error ? ' error' : ''}`} role="status">
+            <span>{importMessage.text}</span>
+            <button type="button" className="ja-icon-button" onClick={() => setImportMessage(null)} aria-label="Dismiss">×</button>
+          </div>
+        )}
 
         <section className="ja-stats" aria-label="Application summary">
           <Stat label="Applied today" value={todayCount} accent="#58a6ff" />
@@ -403,6 +446,8 @@ const CSS = `
 .ja-save-success, .ja-save-success:hover { border-color: #3fb950; background: #238636; color: #fff; animation: ja-save-pop .28s ease-out; }
 @keyframes ja-save-pop { 50% { transform: scale(1.05); box-shadow: 0 0 0 4px rgba(63,185,80,.18); } }
 @media (prefers-reduced-motion: reduce) { .ja-save-success { animation: none; } }
+.ja-import-message { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .6rem .6rem .6rem .9rem; border: 1px solid rgba(63,185,80,.4); border-radius: 10px; background: rgba(63,185,80,.08); color: #c9d1d9; font-size: .8rem; }
+.ja-import-message.error { border-color: rgba(248,81,73,.45); background: rgba(248,81,73,.08); }
 .ja-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; }
 .ja-stat { ${Object.entries(cardStyle).map(([key, value]) => `${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}:${value}`).join(';')}; padding: .9rem 1rem; display: flex; flex-direction: column; gap: .45rem; }
 .ja-stat span { font-size: .72rem; color: #8b949e; }
