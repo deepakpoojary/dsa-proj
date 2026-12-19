@@ -49,6 +49,7 @@ export const SECTIONS = [
   { href: '/habits', icon: '🔁', label: 'Habits' },
   { href: '/applications', icon: '💼', label: 'Applications' },
   { href: '/notes', icon: '📝', label: 'Notes' },
+  { href: '/thread-notes', icon: '💬', label: 'Thread Notes' },
   { href: '/time', icon: '⏱', label: 'Time' },
   { href: '/mileage', icon: '⛽', label: 'Mileage' },
   { href: '/', icon: '🧩', label: 'DSA Problems' },
